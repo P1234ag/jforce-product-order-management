@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Order Successful</title>
+</head>
+
+<body>
+
+<h2>Order Placed Successfully!</h2>
+
+<p>
+    Order ID:
+    <span th:text="${order.id}"></span>
+</p>
+
+<p>
+    Total Amount:
+    <span th:text="${order.totalAmount}"></span>
+</p>
+
+<p>
+    Order Date:
+    <span th:text="${order.orderDate}"></span>
+</p>
+
+<a th:href="@{/products}">
+    Continue Shopping
+</a>
+
+</body>
+
+</html>

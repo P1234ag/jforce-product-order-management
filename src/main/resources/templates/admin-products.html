@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Manage Products</title>
+</head>
+
+<body>
+
+<h1>Manage Products</h1>
+
+<h2>Add Product</h2>
+
+<form id="addProductForm">
+
+    <label>Name:</label>
+    <input type="text" id="name" required>
+
+    <br><br>
+
+    <label>Description:</label>
+    <input type="text" id="description" required>
+
+    <br><br>
+
+    <label>Price:</label>
+    <input type="number" id="price" required>
+
+    <br><br>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity" required>
+
+    <br><br>
+
+    <button type="submit">Add Product</button>
+
+</form>
+
+<hr>
+
+<h2>Products</h2>
+
+<table border="1" cellpadding="8">
+
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody id="productTable">
+
+    </tbody>
+
+</table>
+
+<br>
+
+<a href="/admin">Back to Admin Dashboard</a>
+
+<script>
+
+    loadProducts();
+
+
+    // Load all products
+    function loadProducts() {
+
+        fetch('/api/products')
+            .then(response => response.json())
+            .then(products => {
+
+                let table = document.getElementById("productTable");
+
+                table.innerHTML = "";
+
+                products.forEach(product => {
+
+                    let row = `
+                        <tr>
+
+                            <td>${product.id}</td>
+
+                            <td>
+                                <input type="text"
+                                       id="name-${product.id}"
+                                       value="${product.name}">
+                            </td>
+
+                            <td>
+                                <input type="text"
+                                       id="description-${product.id}"
+                                       value="${product.description}">
+                            </td>
+
+                            <td>
+                                <input type="number"
+                                       id="price-${product.id}"
+                                       value="${product.price}">
+                            </td>
+
+                            <td>
+                                <input type="number"
+                                       id="quantity-${product.id}"
+                                       value="${product.quantity}">
+                            </td>
+
+                            <td>
+                                ${product.enabled ? 'ENABLED' : 'DISABLED'}
+                            </td>
+
+                            <td>
+
+                                <button onclick="updateProduct(${product.id})">
+                                    Update
+                                </button>
+
+                                <button onclick="changeStatus(${product.id}, ${!product.enabled})">
+                                    ${product.enabled ? 'Disable' : 'Enable'}
+                                </button>
+
+                            </td>
+
+                        </tr>
+                    `;
+
+                    table.innerHTML += row;
+
+                });
+
+            });
+    }
+
+
+    // Add product
+    document.getElementById("addProductForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            let product = {
+
+                name: document.getElementById("name").value,
+
+                description: document.getElementById("description").value,
+
+                price: document.getElementById("price").value,
+
+                quantity: document.getElementById("quantity").value,
+
+                enabled: true
+
+            };
+
+
+            fetch('/api/products', {
+
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify(product)
+
+            })
+            .then(response => {
+
+                if (response.ok) {
+
+                    alert("Product added successfully");
+
+                    document.getElementById("addProductForm").reset();
+
+                    loadProducts();
+
+                } else {
+
+                    alert("Failed to add product");
+
+                }
+
+            });
+
+        });
+
+
+    // Update product
+    function updateProduct(id) {
+
+        let product = {
+
+            name: document.getElementById("name-" + id).value,
+
+            description: document.getElementById("description-" + id).value,
+
+            price: document.getElementById("price-" + id).value,
+
+            quantity: document.getElementById("quantity-" + id).value
+
+        };
+
+
+        fetch('/api/products/' + id, {
+
+            method: 'PUT',
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify(product)
+
+        })
+        .then(response => {
+
+            if (response.ok) {
+
+                alert("Product updated successfully");
+
+                loadProducts();
+
+            } else {
+
+                alert("Failed to update product");
+
+            }
+
+        });
+
+    }
+
+
+    // Enable / Disable product
+    function changeStatus(id, enabled) {
+
+        fetch('/api/products/' + id + '/status?enabled=' + enabled, {
+
+            method: 'PUT'
+
+        })
+        .then(response => {
+
+            if (response.ok) {
+
+                alert("Product status updated");
+
+                loadProducts();
+
+            } else {
+
+                alert("Failed to update status");
+
+            }
+
+        });
+
+    }
+
+</script>
+
+</body>
+
+</html>

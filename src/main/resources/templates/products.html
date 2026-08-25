@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Products</title>
+</head>
+
+<body>
+
+<h2>Available Products</h2>
+
+<p>
+    Welcome,
+    <span th:text="${user.name}"></span>
+</p>
+
+<a th:href="@{/cart/{id}(id=${user.id})}">
+    View Cart
+</a>
+
+<br><br>
+
+<table border="1">
+
+    <tr>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Price</th>
+        <th>Available Quantity</th>
+        <th>Action</th>
+    </tr>
+
+    <tr th:each="product : ${products}">
+
+        <td th:text="${product.name}"></td>
+
+        <td th:text="${product.description}"></td>
+
+        <td th:text="${product.price}"></td>
+
+        <td th:text="${product.quantity}"></td>
+
+        <td>
+
+            <form th:action="@{/cart/add}" method="post">
+
+                <input type="hidden"
+                       name="userId"
+                       th:value="${user.id}">
+
+                <input type="hidden"
+                       name="productId"
+                       th:value="${product.id}">
+
+                <input type="number"
+                       name="quantity"
+                       value="1"
+                       min="1"
+                       th:max="${product.quantity}">
+
+                <button type="submit">
+                    Add to Cart
+                </button>
+
+            </form>
+
+        </td>
+
+    </tr>
+
+</table>
+
+</body>
+
+</html>
